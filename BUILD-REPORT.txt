@@ -1,0 +1,76 @@
+Sproutfall Garden repair and verification report
+
+Session IDs
+- Previous Codex build: 01a233a7-4ddc-77d3-9b64-bd6cf1bd784d
+- OpenCode repair session: ses_dcc515bc5ffeJwSd119xm6S3nR
+
+Changes
+- Festival rating now uses total earned score thresholds. The summary shows
+  score as coins earned, on-hand coins separately, total crops harvested, and
+  the best crop.
+- Replaced the README badges with the three requested live badge URLs, each
+  linked to the bounty. Added the bounty link and mouse and keyboard controls.
+- Made the title panel translucent and smaller. It leaves crop stages 0 through
+  4, the calendar, and both inventories visible. The start instruction is only
+  shown on TITLE, not PAUSED or FESTIVAL.
+- Implemented seeded splash, ripe-crop sparkle, harvest burst, and rain
+  particles and rendered them. Shot scenes freeze simulation to keep captures
+  deterministic.
+- Replaced the audio stub with synthesized WebAudio effects, seeded
+  pentatonic music, Spring and Summer bird chirps, and mute on M. Audio unlocks
+  after the first user gesture.
+- Added per-season rain rates and a fixed 60 Hz simulation with at most five
+  substeps per frame. Excess accumulated time is discarded.
+- Removed the failed partial out/ directory, added out/ to .gitignore, and
+  added an inline empty favicon so the local browser run has no missing-file
+  request.
+- The vendor file was not modified. Its SHA-256 is
+  dc67187521b24025ff952f8c231485a6eb92d6d71d29edd2a08154ffb4376129, matching
+  the kit before and after the work.
+
+Playwright screenshots
+Captured at 960x540, JPEG quality 90, using Chromium 1255 and seed 7331.
+All files are at most 262144 bytes. Repeated capture runs produced identical
+SHA-256 values.
+- 01-start.jpg: TITLE, selected tool 3, seeds [4,2,1,0,0], empty harvest,
+  crop stages [1,1,1,1,1], 72797 bytes.
+- 02-watering.jpg: PLAYING, day 5 Spring, tool 3, wet cursor plot, 12 splash
+  particles and visible cyan splash pixels, crop stages [3,2,2,2,0], 64352
+  bytes.
+- 03-harvest.jpg: PLAYING, six ripe crops, harvest inventory total 5, coins
+  95, tool 3, 65738 bytes.
+- 04-festival.jpg: FESTIVAL, Festival Bronze, score 150 coins earned, 95 coins
+  on hand, 7 crops harvested, best crop Sunpetal, all 28 calendar days known,
+  67687 bytes.
+
+Real gameplay browser test
+- Space started the TITLE screen and unlocked audio.
+- Key 1 then a click tilled one plot: tilled 1, energy 29.
+- Key 2 then a click planted Sunpetal: seed count 4 to 3, coins 40 to 37,
+  energy 28, crop stage 0.
+- Key 3 then a click watered the plot: wet true, 12 splash particles, energy
+  27.
+- N ended the day: day 1 to 2, crop stage 0 to 2, energy refilled to 30.
+- M muted and unmuted audio. advanceTime(1000) advanced five 1/60-second
+  steps (0.083334 seconds) and discarded the excess. No browser console errors.
+
+Dossier
+- `mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts` completed successfully.
+- `out/dossier.json` uses schema makefun/dossier/v1, has four registered
+  screenshots with 01-start.jpg as cover, and is 399896 bytes.
+- The dossier contains 14 game source files (36404 bytes); all 14 files were
+  copied to out/game/. All four screenshots were copied to out/screenshots/.
+
+GitHub
+- Repository: https://github.com/cryoras/makefun-gardening-game
+- Visibility: public; default branch: main.
+- About website: https://make.fun/bounty/best-gardening-game-20261201-2200
+- Topics: makefun, ai-agents, bounties, games.
+- Initial push commit SHA: to be recorded after repository creation.
+
+Not verified
+- No independent verification by the coordinator has been performed.
+- No make.fun submission was made, as instructed.
+- Audio was verified through browser gesture, mute state, and error-free
+  WebAudio execution; playback was not evaluated by listening on speakers.
+- Live rendering of the make.fun badges was not checked.
