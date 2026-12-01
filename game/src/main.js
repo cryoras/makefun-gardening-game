@@ -8,7 +8,7 @@ import { audio } from './audio.js';
 import { countParticles, harvestBurst, rainDrop, sparkle, splash, updateParticles } from './particles.js';
 import { render } from './render.js';
 import { pointer } from './input.js';
-import { shotName } from './shots.js';
+import { playShot, shotName } from './shots.js';
 
 const canvas = document.querySelector('canvas');
 const context = canvas.getContext('2d');
@@ -46,73 +46,37 @@ function resetRun() {
   draw();
 }
 
-function setShotWeather(day, complete = false) {
-  random = mulberry32(seed);
-  state.weatherByDay.fill(null);
-  const lastDay = complete ? 28 : day;
-  for (let current = 1; current <= lastDay; current += 1) {
-    state.weatherByDay[current - 1] = weatherAt(current, random);
-  }
-  state.weather = state.weatherByDay[day - 1];
-  if (state.weather === 'rain') {
-    for (const plot of state.plots) if (plot.tilled) plot.wet = true;
-  }
+function startPlaying() {
+  if (state.mode !== 'TITLE') return;
+  if (state.shotScene) resetRun();
+  state.mode = 'PLAYING';
+  state.reason = 'Day 1, Spring. A new morning.';
+}
+
+function showTitle() {
+  state.mode = 'TITLE';
+  state.reason = 'Welcome to your hillside garden';
 }
 
 function beginShot() {
   const name = shotName();
   if (!name) return;
   resetRun();
+  playShot(name, {
+    state,
+    startPlaying,
+    showTitle,
+    selectTool: (tool) => { state.tool = tool; },
+    selectSeed: (selectedSeed) => { state.seed = selectedSeed; },
+    selectPlot: (plot) => { state.cursor = plot; },
+    useTool,
+    buySelectedSeed,
+    endDay,
+    waitFrames: (frames) => {
+      for (let frame = 0; frame < frames; frame += 1) step(stepSize);
+    },
+  });
   state.shotScene = true;
-  if (name === 'start') {
-    for (let index = 0; index < 5; index += 1) {
-      state.plots[index].tilled = true;
-      state.plots[index].crop = makeCrop(0, index);
-    }
-    state.reason = 'Welcome to your hillside garden';
-    return;
-  }
-
-  state.mode = 'PLAYING';
-  state.tool = 3;
-  state.day = name === 'watering' ? 5 : name === 'harvest' ? 12 : 28;
-  state.season = seasonAt(state.day);
-  setShotWeather(state.day, name === 'festival');
-
-  if (name === 'watering') {
-    for (let index = 0; index < 9; index += 1) {
-      const plot = state.plots[index];
-      plot.tilled = true;
-      plot.wet = true;
-      plot.crop = makeCrop(index % 3, index % 4);
-    }
-    state.cursor = 4;
-    state.reason = 'Watered: droplets catch the morning light';
-    splash(state.particles, 32 + 4 * 104 + 48, 72 + 55, random);
-    if (state.weather === 'rain') {
-      for (let index = 0; index < 24; index += 1) rainDrop(state.particles, random);
-    }
-    return;
-  }
-
-  for (let index = 0; index < 8; index += 1) {
-    const plot = state.plots[index];
-    plot.tilled = true;
-    plot.crop = makeCrop(index % 3, index < 6 ? 4 : index - 4);
-    if (plot.crop.stage === 4) sparkle(state.particles, 80 + index % 6 * 104, 115, random);
-  }
-  state.e.coins = 95;
-  state.e.score = 150;
-  state.e.harvest = [2, 2, 1, 0, 0];
-  state.harvested = 7;
-  state.harvestByCrop = [3, 2, 2, 0, 0];
-  state.best = 'Sunpetal';
-  state.reason = 'Harvest ready for the festival';
-  if (name === 'festival') {
-    state.mode = 'FESTIVAL';
-    state.rating = ratingFor(state.e.score);
-    state.cursor = 4;
-  }
 }
 
 function useTool(index) {
@@ -327,8 +291,7 @@ canvas.addEventListener('pointerdown', (event) => {
   sound.unlock();
   const position = plotFromPointer(event);
   if (state.mode === 'TITLE') {
-    state.mode = 'PLAYING';
-    state.reason = 'Day 1, Spring. A new morning.';
+    startPlaying();
     draw();
     return;
   }
@@ -362,8 +325,7 @@ window.addEventListener('keydown', (event) => {
   if (key === 'm') {
     toggleMute();
   } else if (state.mode === 'TITLE' && (key === ' ' || key === 'enter')) {
-    state.mode = 'PLAYING';
-    state.reason = 'Day 1, Spring. A new morning.';
+    startPlaying();
   } else if (key === 'r') {
     resetRun();
     state.mode = 'PLAYING';

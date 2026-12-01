@@ -207,7 +207,7 @@ export function render(ctx, state) {
   hud(ctx, state);
   const cursorX = 32 + state.cursor % 6 * 104;
   const cursorY = 72 + Math.floor(state.cursor / 6) * 100;
-  if (state.tool === 3 && state.mode !== 'FESTIVAL') drawCan(ctx, cursorX + 72, cursorY + 23);
+  if (state.tool === 3) drawCan(ctx, cursorX + 72, cursorY + 23);
   if (state.showInfo && state.mode === 'PLAYING') {
     const crop = state.plots[state.cursor].crop;
     const description = crop

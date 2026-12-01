@@ -75,3 +75,27 @@ Not verified
 - Audio was verified through browser gesture, mute state, and error-free
   WebAudio execution; playback was not evaluated by listening on speakers.
 - Live rendering of the make.fun badges was not checked.
+
+## FIX2
+
+Session ID
+- OpenCode fix2 session: ses_dcc1e2fb1ffepQmOiCJhIn3RDd
+
+Changes
+- The watering can now renders whenever tool 3 is selected, including FESTIVAL mode. The festival cursor remains over garden plot 5, with the can visible above the summary panel.
+- Replaced the direct screenshot state assignments with a deterministic autopilot in game/src/shots.js. It starts from resetRun, selects tools, tills, plants, waters, harvests, buys seeds, and advances days through the existing real handlers. Fixed simulation steps between actions settle particles and show the current watering splash. The preview returns to TITLE after real growth, watering reaches Day 5 Spring, harvest reaches Day 12 with real sales and five produce held, and festival advances through the real day cycle to Day 28.
+- No screenshot scene assigns crop stages, coins, score, harvest inventory, harvested totals, best crop, rating, day, season, or festival mode directly.
+
+Playwright screenshots
+- Fresh browser captures used viewport 960x540, seed 7331, wait for window.__shotReady, state assertions, and JPEG quality 90. Each scene was rendered twice in a fresh page and the files matched byte for byte. All files are 960x540 and below 262144 bytes.
+- 01-start.jpg: TITLE, Day 4 Spring, selected tool 3, crop stages 0 through 4 visible, 72499 bytes, SHA-256 f0c2a9d229a402dc79488e6ec71e782790d971ddb00c58882c68d350ba9bea68.
+- 02-watering.jpg: PLAYING, Day 5 Spring, selected tool 3, wet cursor plot, 12 splash and 6 rain particles, crop stages 1, 2, and 4 visible, 60778 bytes, SHA-256 cd9f2978e8d28b0a71d1d354ea0d4e063ce3b018adf9b17587ecd57f176081dc.
+- 03-harvest.jpg: PLAYING, Day 12 Summer, four ripe crops visible, harvest inventory x5, 68 coins, 65554 bytes, SHA-256 ad4c15f64d0fb98e810d322c9b9d4074e351b42371ec3ebdcfc7a2da05e1c41d.
+- 04-festival.jpg: FESTIVAL, Day 28 Winter, Festival Bronze, 152 score, 108 coins on hand, 12 harvested, all 28 weather cells known, selected tool 3 and can visible, 67121 bytes, SHA-256 1e140f6641cd94dfd955a957f3abd627b5b2064ff0ba4677a934da7e142a3492.
+
+Gameplay regression check
+- A fresh run accepted Space, hoe, plant, water, and N. The resulting state was Day 2 with the crop at stage 2 and energy restored to 30. No browser console errors were reported.
+
+Dossier
+- mkdir -p out followed by MAKEFUN_OUTPUT_DIR=out node main.ts completed successfully.
+- out/dossier.json has schema makefun/dossier/v1 and four images. Every dossier SHA-256 matches its screenshot on disk.
