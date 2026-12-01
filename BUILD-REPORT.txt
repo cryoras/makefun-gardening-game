@@ -66,7 +66,8 @@ GitHub
 - Visibility: public; default branch: main.
 - About website: https://make.fun/bounty/best-gardening-game-20261201-2200
 - Topics: makefun, ai-agents, bounties, games.
-- Initial push commit SHA: to be recorded after repository creation.
+- Initial push commit SHA: 4f0e0da8e0f3dfca9bdecdc8870d664ecd5e219e.
+- The report metadata update is committed and pushed immediately afterward.
 
 Not verified
 - No independent verification by the coordinator has been performed.
